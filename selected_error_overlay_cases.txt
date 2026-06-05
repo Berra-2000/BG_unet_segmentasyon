@@ -1,0 +1,10 @@
+BEST: ISIC_0000029, Dice=0.9852, IoU=0.9708, panel=report_figures_unet_error_overlay\panels\best_ISIC_0000029_three_panel_errors.png
+BEST: ISIC_0015295, Dice=0.9833, IoU=0.9672, panel=report_figures_unet_error_overlay\panels\best_ISIC_0015295_three_panel_errors.png
+BEST: ISIC_0000145, Dice=0.9824, IoU=0.9654, panel=report_figures_unet_error_overlay\panels\best_ISIC_0000145_three_panel_errors.png
+BEST: ISIC_0014609, Dice=0.9795, IoU=0.9598, panel=report_figures_unet_error_overlay\panels\best_ISIC_0014609_three_panel_errors.png
+MIDDLE: ISIC_0010849, Dice=0.7941, IoU=0.6585, panel=report_figures_unet_error_overlay\panels\middle_ISIC_0010849_three_panel_errors.png
+MIDDLE: ISIC_0013958, Dice=0.7877, IoU=0.6497, panel=report_figures_unet_error_overlay\panels\middle_ISIC_0013958_three_panel_errors.png
+WORST: ISIC_0011203, Dice=0.0184, IoU=0.0093, panel=report_figures_unet_error_overlay\panels\worst_ISIC_0011203_three_panel_errors.png
+WORST: ISIC_0012179, Dice=0.0531, IoU=0.0273, panel=report_figures_unet_error_overlay\panels\worst_ISIC_0012179_three_panel_errors.png
+WORST: ISIC_0016029, Dice=0.1094, IoU=0.0578, panel=report_figures_unet_error_overlay\panels\worst_ISIC_0016029_three_panel_errors.png
+WORST: ISIC_0016000, Dice=0.3165, IoU=0.1880, panel=report_figures_unet_error_overlay\panels\worst_ISIC_0016000_three_panel_errors.png
