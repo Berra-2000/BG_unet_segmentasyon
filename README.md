@@ -1,6 +1,8 @@
 # Dermoskopik görüntülerde deri lezyonu segmentasyonu
 **U-Net ve SAM2-UNet karşılaştırması · Ayşe Berra Özdamar · Bilgisayarlı Görü yüksek lisans projesi**
 
+**[▶ Uygulama videosunu YouTube’da izle](https://youtu.be/CRAvu05ZCVA)** · Model tahminleri, test sonuçları ve hata haritaları
+
 Bir deri görüntüsünde lezyonun kapladığı alanı hangi model daha doğru belirliyor? Bu çalışmada standart U-Net ile ön eğitimli SAM2 kodlayıcısı kullanan SAM2-UNet’i aynı 131 test görüntüsünde karşılaştırdım. Her modelin ürettiği maskeyi veri setindeki uzman işaretlemesiyle karşılaştırarak hem örtüşmeyi hem de hataların görüntüdeki yerini inceledim.
 
 **SAM2-UNet’in ortalama Dice skoru %91,90, U-Net’in ise %87,71 oldu.** Görüntü bazında SAM2-UNet 86, U-Net 45 örnekte daha yüksek Dice skoru elde etti.
