@@ -1,58 +1,70 @@
+# Dermoskopik görüntülerde deri lezyonu segmentasyonu
+**U-Net ve SAM2-UNet karşılaştırması · Ayşe Berra Özdamar · Bilgisayarlı Görü yüksek lisans projesi**
 
-## [SAM2-UNet: Segment Anything 2 Makes Strong Encoder for Natural and Medical Image Segmentation](https://arxiv.org/abs/2408.08870)
-Xinyu Xiong, Zihuang Wu, Shuangyi Tan, Wenxue Li, Feilong Tang, Ying Chen, Siying Li, Jie Ma, Guanbin Li
+Bir deri görüntüsünde lezyonun kapladığı alanı hangi model daha doğru belirliyor? Bu çalışmada standart U-Net ile ön eğitimli SAM2 kodlayıcısı kullanan SAM2-UNet’i aynı 131 test görüntüsünde karşılaştırdım. Her modelin ürettiği maskeyi veri setindeki uzman işaretlemesiyle karşılaştırarak hem örtüşmeyi hem de hataların görüntüdeki yerini inceledim.
 
-## Introduction
-![framework](./sam2unet.jpg)Image segmentation plays an important role in vision understanding. Recently, the emerging vision foundation models continuously achieved superior performance on various tasks. Following such success, in this paper, we prove that the Segment Anything Model 2 (SAM2) can be a strong encoder for U-shaped segmentation models. We propose a simple but effective framework, termed SAM2-UNet, for versatile image segmentation. Specifically, SAM2-UNet adopts the Hiera backbone of SAM2 as the encoder, while the decoder uses the classic U-shaped design. Additionally, adapters are inserted into the encoder to allow parameter-efficient fine-tuning. Preliminary experiments on various downstream tasks, such as camouflaged object detection, salient object detection, marine animal segmentation, mirror detection, and polyp segmentation, demonstrate that our SAM2-UNet can simply beat existing specialized state-of-the-art methods without bells and whistles.
+**SAM2-UNet’in ortalama Dice skoru %91,90, U-Net’in ise %87,71 oldu.** Görüntü bazında SAM2-UNet 86, U-Net 45 örnekte daha yüksek Dice skoru elde etti.
 
-[微信交流群](./wechat.jpg)&emsp;
+[U-Net test sonuçları](Pytorch-UNet-berra/test_metrics_unet_epoch56.txt) · [SAM2-UNet test sonuçları](test_metrics_sam2unet_best.txt) · [Test görüntülerinin listesi](Pytorch-UNet-berra/splits/test.txt)
 
-## Clone Repository
-```shell
-git clone https://github.com/WZH0120/SAM2-UNet.git
-cd SAM2-UNet/
-```
+## Test sonuçları
 
-## Prepare Datasets
-You can refer to the following repositories and their papers for the detailed configurations of the corresponding datasets.
-- Camouflaged Object Detection. Please refer to [FEDER](https://github.com/ChunmingHe/FEDER). [#issue [#13](https://github.com/WZH0120/SAM2-UNet/issues/13), [#44](https://github.com/WZH0120/SAM2-UNet/issues/44)]
-- Salient Object Detection. Please refer to [SALOD](https://github.com/moothes/SALOD).
-- Marine Animal Segmentation. Please refer to [MASNet](https://github.com/zhenqifu/MASNet).
-- Mirror Detection. Please refer to [HetNet](https://github.com/Catherine-R-He/HetNet).
-- Polyp Segmentation. Please refer to [PraNet](https://github.com/DengPingFan/PraNet).
+Her satır, 131 görüntü için ayrı ayrı hesaplanan ölçümlerin ortalamasını gösterir.
 
-## Requirements
-Our project does not depend on installing SAM2. If you have already configured an environment for SAM2, then directly using this environment should also be fine. You may also create a new conda environment:
+| Metrik | U-Net | SAM2-UNet | Fark (yüzde puan) |
+|---|---:|---:|---:|
+| Dice | 0,877072 | **0,919034** | +4,20 |
+| IoU | 0,806064 | **0,856798** | +5,07 |
+| Precision | 0,904207 | **0,918138** | +1,39 |
+| Recall | 0,895187 | **0,935377** | +4,02 |
+| Accuracy | 0,955104 | **0,970392** | +1,53 |
 
-```shell
-conda create -n sam2-unet python=3.10
-conda activate sam2-unet
-pip install -r requirements.txt
-```
+Dice ve IoU, tahmin edilen lezyon alanı ile referans maskenin örtüşmesini ölçer. Arka planın geniş olduğu görüntülerde yalnızca doğruluğa (Accuracy) bakmak, küçük bir lezyonun kaçırıldığını gizleyebilir.
 
-## Training
-If you want to train your own model, please download the pre-trained segment anything 2 (not SAM2.1, [#issue [#18](https://github.com/WZH0120/SAM2-UNet/issues/18), [#30](https://github.com/WZH0120/SAM2-UNet/issues/30)]) from the [official repository](https://github.com/facebookresearch/segment-anything-2). You can also directly download `sam2_hiera_large.pt` from [here](https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt). After the above preparations, you can run `train.sh` to start your training.
+## İki görüntüde farklı hata türleri
 
-## Testing
-Our pre-trained models and prediction maps can be found on [Google Drive](https://drive.google.com/drive/folders/1w2fK8kLhtEmMWZ6G6w9_J17xwgfm3lev?usp=drive_link). Also, you can run `test.sh` to obtain your own predictions.
+| Görüntü | U-Net Dice | SAM2-UNet Dice | Gözlem |
+|---|---:|---:|---|
+| ISIC_0012179 | 0,0531 | **0,8360** | U-Net lezyonun tamamını yakaladı ancak lezyon olarak işaretlediği piksellerin yalnızca %2,73’ü doğruydu. |
+| ISIC_0014952 | **0,8851** | 0,7259 | SAM2-UNet’in işaretlediği piksellerin tamamı doğruydu ancak lezyonun yalnızca %56,98’ini yakaladı. |
 
-## Evaluation
-After obtaining the prediction maps, you can run `eval.sh` to get most of the quantitative results. For the evaluation of mirror detection, please refer to `eval.py` in [HetNet](https://github.com/Catherine-R-He/HetNet) to obtain the results.
+Bu iki örnek, fazla ve eksik segmentasyonun sonuçlara nasıl yansıdığını gösteriyor. Ayrıca U-Net skorlarına göre [seçilen 10 görüntü](selected_error_overlay_cases.txt) için iki modelin hata haritalarını aynı vakalar üzerinde karşılaştırdım. Haritalarda **yeşil** doğru bulunan lezyonu, **kırmızı** yanlışlıkla lezyona katılan arka planı, **mavi** kaçırılan lezyonu gösterir. Doğru arka plan şeffaftır.
 
-## Citation and Star
-Please cite the following paper and star this project if you use this repository in your research. Thank you!
-```
-@article{xiong2026sam2,
-  title={Sam2-unet: Segment anything 2 makes strong encoder for natural and medical image segmentation},
-  author={Xiong, Xinyu and Wu, Zihuang and Tan, Shuangyi and Li, Wenxue and Tang, Feilong and Chen, Ying and Li, Siying and Ma, Jie and Li, Guanbin},
-  journal={Visual Intelligence},
-  volume={4},
-  number={1},
-  pages={2},
-  year={2026},
-  publisher={Springer}
-}
-```
+## Deney düzeni
 
-## Acknowledgement
-[segment anything 2](https://github.com/facebookresearch/segment-anything-2)
+[ISIC 2018 Task 1](https://www.kaggle.com/datasets/tschandl/isic2018-challenge-task1-data-segmentation) etiketli eğitim havuzundaki 2.594 görüntüyü iki model için ortak üç gruba ayırdım. Her pikselin hedef etiketi lezyon veya arka plandır. Çalışma hastalık tanısı üretmez.
+
+| [Eğitim](Pytorch-UNet-berra/splits/train.txt) | [Doğrulama](Pytorch-UNet-berra/splits/val.txt) | [Test](Pytorch-UNet-berra/splits/test.txt) |
+|---:|---:|---:|
+| 2.204 | 259 | 131 |
+
+İki modeli de 60 epoch, 4 görüntülük gruplarla eğittim. Test için doğrulama Dice skoruna göre seçilen ağırlıkları kullandım.
+
+| Özellik | U-Net | SAM2-UNet |
+|---|---|---|
+| Kodlayıcı | Evrişimli ağ | Ön eğitimli, sabit Hiera-L ve eğitilebilir adaptörler |
+| Test giriş boyutu | 256 × 256 | 352 × 352 |
+| Optimizasyon | RMSprop | AdamW |
+| Model dosyası | `checkpoint_epoch56.pth` | `SAM2-UNet-best.pth` |
+
+Sonuçlar bu iki eğitim ve test düzeni için geçerlidir. Giriş çözünürlüğü, ön eğitim, kayıp fonksiyonu ve maske üretimi farklı olduğu için performans farkını yalnızca kodlayıcıya bağlayamayız. Buradaki IoU, projeye özgü test grubunda hesaplandı. Resmî ISIC yarışmasının eşikli Jaccard puanıyla doğrudan karşılaştırılamaz.
+
+## Kod ve deney kayıtları
+
+| Aşama | U-Net | SAM2-UNet |
+|---|---|---|
+| Veri hazırlama | [Bölüm listeleri](Pytorch-UNet-berra/make_isic_splits.py) | [Aynı listelerden veri hazırlama](prepare_sam2unet_isic_from_splits.py) |
+| Mimari | [U-Net](Pytorch-UNet-berra/unet/unet_model.py) | [SAM2-UNet](SAM2UNet.py) |
+| Eğitim | [U-Net eğitimi](Pytorch-UNet-berra/train_isic_stable.py) | [Eğitim ve doğrulama](train_sam2unet_isic_val.py) |
+| Test | [Tahmin ve metrikler](Pytorch-UNet-berra/evaluate_isic_test_no_numpy.py) | [Tahmin](test.py) · [Metrikler](evaluate_sam2unet_predictions_metrics.py) |
+| Hata analizi | [Örnek seçimi ve paneller](Pytorch-UNet-berra/make_three_panel_error_overlay_unet.py) | [Aynı örneklerde paneller](make_same_cases_sam2unet_error_overlay.py) |
+
+**Tekrar çalıştırma notu.** Depoda kaynak kodları, veri bölüm listeleri ve görüntü bazında sonuçlar bulunur. Görüntüler, eğitilmiş ağırlıklar, SAM2 kaynak paketi ve `sam2_hiera_l.yaml` yapılandırması ayrıca sağlanmalıdır. `sam2_hiera_large.pt` kodlayıcının başlangıç ağırlıklarını içerir. ISIC testinde kullanılan tam model dosyası `SAM2-UNet-best.pth` adını taşır. Mevcut `test.py` doğrudan CUDA çağrısı içerir.
+
+## Yararlanılan çalışmalar
+
+Bu projenin katkısı, mevcut iki mimarinin ortak ISIC veri bölümlerine uyarlanması, aynı görüntüler üzerinde değerlendirilmesi ve hataların vaka bazında incelenmesidir.
+
+- Codella ve ark. · [ISIC 2018 yarışması ve görev tanımları](https://arxiv.org/abs/1902.03368)
+- Ronneberger ve ark. · [U-Net](https://arxiv.org/abs/1505.04597) · [PyTorch uygulaması](https://github.com/milesial/Pytorch-UNet)
+- Xiong ve ark. · [SAM2-UNet](https://arxiv.org/abs/2408.08870) · [Kaynak depo](https://github.com/WZH0120/SAM2-UNet) · [Özgün README ve atıf bilgileri](README-SAM2-UNet.md)
